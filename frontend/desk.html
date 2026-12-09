@@ -1,3 +1,191 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>现场简报编辑台</title></head>
-<body><nav><a href="/">返回工作台</a></nav><main><h1>现场简报编辑台</h1><label>简报正文<textarea id="draft"></textarea></label><button id="save">保存简报</button><article id="published" aria-label="已发布简报"></article></main><script type="module" src="./desk.js"></script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>档案简报编辑台 · 档案编目台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23175849'/%3E%3Cpath d='M6 9h20v4H6z' fill='%23dce9cc'/%3E%3Cpath d='M8 15h16v11H8z' fill='%23ffffff'/%3E%3Cpath d='M13 18h6v2h-6z' fill='%23175849'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./bulletin.css" />
+  </head>
+  <body>
+    <header class="blt-topbar">
+      <span class="blt-brand-name">档案简报编目台</span>
+      <nav aria-label="简报工作台导航">
+        <a href="/desk.html" class="active" id="nav-desk">简报编辑台</a>
+        <a href="/bulletin.html" id="nav-public" data-testid="nav-public">公开简报页</a>
+        <a href="/declassify">解密审查工作台（编目台）</a>
+        <a href="/">返回档案工作台</a>
+      </nav>
+      <span class="blt-top-hint">正文与编目复核备注分离存储 · 备注仅内审可见</span>
+    </header>
+
+    <main class="blt-wrap">
+      <!-- ① 简报编辑台 -->
+      <section class="blt-card" id="editor-section" data-testid="editor-section" aria-labelledby="editor-title">
+        <h2 id="editor-title"><span class="blt-section-no">1</span>简报编辑台</h2>
+        <p class="blt-card-desc">
+          填写简报<strong>公开正文</strong>（支持 &lt;strong&gt; 加粗等常规格式）与<strong>编目复核备注</strong>（内审字段）。
+          保存后两类内容分别落盘：公开页面只渲染正文；复核备注进入解密审查工作台，刷新与重开均不会串入公开区域。
+        </p>
+
+        <div class="blt-editor-grid">
+          <div>
+            <div class="blt-form-grid">
+              <label class="blt-field">
+                <span>简报标题</span>
+                <input type="text" id="bulletin-title" data-testid="bulletin-title" placeholder="如：北岭步道开放简报" />
+              </label>
+              <label class="blt-field">
+                <span>目录版本编号</span>
+                <input type="text" id="version-code" data-testid="version-code" placeholder="如 A-01（原版）、B-02（新版）" />
+              </label>
+              <label class="blt-field">
+                <span>版本性质</span>
+                <select id="version-kind" data-testid="version-kind">
+                  <option value="原版">原版</option>
+                  <option value="新版">新版</option>
+                  <option value="修订版">修订版</option>
+                </select>
+              </label>
+              <label class="blt-field">
+                <span>编目员</span>
+                <input type="text" id="editor-author" data-testid="editor-author" placeholder="编目员姓名" />
+              </label>
+            </div>
+
+            <label class="blt-field">
+              <span>
+                简报正文（公开展示内容）
+                <span class="blt-hint">允许常规格式：&lt;p&gt; &lt;strong&gt;/&lt;b&gt; 加粗 &lt;em&gt; &lt;br&gt; 列表；请勿把复核备注写在这里</span>
+              </span>
+              <div class="blt-toolbar" role="toolbar" aria-label="正文格式工具">
+                <button type="button" class="blt-btn small" id="bold-btn" data-testid="bold-btn" title="给选中文字加加粗（strong）">加粗</button>
+                <button type="button" class="blt-btn small" id="italic-btn" data-testid="italic-btn" title="给选中文字加斜体（em）">斜体</button>
+              </div>
+              <textarea id="draft" name="body" data-testid="body-input" rows="11" spellcheck="false"
+                aria-label="简报正文 HTML" placeholder="&lt;p&gt;北岭步道开放&lt;/p&gt;"></textarea>
+            </label>
+
+            <label class="blt-field">
+              <span>
+                编目复核备注（仅内审 · 供解密审查工作台核对）
+                <span class="blt-internal-flag">🔒 不进入公开简报</span>
+              </span>
+              <textarea id="review-notes" name="reviewNotes" data-testid="notes-input" rows="5" spellcheck="false"
+                aria-label="编目复核备注（内部）" placeholder="填写该版本目录的复核意见、编号核对、待补事项等；公开页面与公开解析结果均不包含此字段。"></textarea>
+            </label>
+
+            <div class="blt-actions">
+              <button type="button" class="blt-btn primary" id="save" data-testid="save-bulletin">保存简报</button>
+              <button type="button" class="blt-btn" id="save-new" data-testid="save-new-version">保存为新版本</button>
+              <button type="button" class="blt-btn ghost" id="load-default" data-testid="load-default">填入示例正文</button>
+              <button type="button" class="blt-btn danger" id="reset-scenario" data-testid="reset-scenario">重置 A-01/B-02 场景</button>
+              <span class="blt-msg" id="desk-message" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <aside class="blt-preview-frame" aria-label="公开正文预览">
+            <div class="blt-preview-head">
+              <span>公开页面预览（仅正文 · 实时净化）</span>
+              <span id="preview-version">版本 —</span>
+            </div>
+            <article id="published" class="blt-article" aria-label="已发布简报预览" data-testid="public-preview"></article>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ② 目录版本与送审回执 -->
+      <section class="blt-card" id="versions-section" data-testid="versions-section" aria-labelledby="versions-title">
+        <h2 id="versions-title"><span class="blt-section-no">2</span>目录版本与审读回执</h2>
+        <p class="blt-card-desc">同一简报的不同版本各自保存目录正文与实际复核备注；送审后生成档案审读回执，解密审查可按版本分别核对、分别办理。</p>
+        <div class="blt-table-scroll">
+          <table class="blt-table" id="versions-table" data-testid="versions-table">
+            <thead>
+              <tr>
+                <th>版本编号</th>
+                <th>目录标题 / 正文摘要</th>
+                <th>编目复核备注（内审）</th>
+                <th>审读状态 / 回执</th>
+                <th>编目员</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="versions-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ③ 公开申请与审批 -->
+      <section class="blt-card" id="applications-section" data-testid="applications-section" aria-labelledby="applications-title">
+        <h2 id="applications-title"><span class="blt-section-no">3</span>公开申请与原审批边界</h2>
+        <p class="blt-card-desc">
+          经办员针对具体版本提交一次公开申请；审查人签发后，从旧申请重开公开简报只凭该有效原审批释放对应版本正文。
+          新版送达不改变旧申请的审批边界；撤回申请后，先前批准的目录也立即停止展示。
+        </p>
+
+        <form class="blt-search-bar" id="application-form" data-testid="application-form">
+          <label class="blt-field" style="margin:0;min-width:240px;flex:1 1 240px;">
+            <span>申请公开的目录版本</span>
+            <select id="application-version" data-testid="application-version"></select>
+          </label>
+          <label class="blt-field" style="margin:0;min-width:160px;">
+            <span>经办员</span>
+            <input type="text" id="application-applicant" data-testid="application-applicant" value="陈经办" />
+          </label>
+          <button type="submit" class="blt-btn primary" id="create-application" data-testid="create-application">提交公开申请</button>
+          <label class="blt-field" style="margin:0;min-width:140px;">
+            <span>签发审查人</span>
+            <input type="text" id="approver" data-testid="approver" value="高审查" />
+          </label>
+        </form>
+
+        <div class="blt-table-scroll">
+          <table class="blt-table" id="applications-table" data-testid="applications-table">
+            <thead>
+              <tr>
+                <th>公开申请编号</th>
+                <th>绑定版本</th>
+                <th>经办员 / 时间</th>
+                <th>申请状态</th>
+                <th>审批（原审批）</th>
+                <th>公开区当前边界</th>
+                <th>办理操作</th>
+              </tr>
+            </thead>
+            <tbody id="applications-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ④ 解密审查工作台 -->
+      <section class="blt-card" id="review-section" data-testid="review-workbench" aria-labelledby="review-title">
+        <h2 id="review-title"><span class="blt-section-no">4</span>解密审查工作台 · 档案审读回执</h2>
+        <p class="blt-card-desc">按回执分别核对原版 / 新版的目录正文与实际复核备注，填写结论后执行对应审查；办结后仍可按原编号查询完整审读过程。</p>
+
+        <div class="blt-search-bar">
+          <input type="text" id="receipt-search" data-testid="receipt-search" placeholder="按原编号 / 版本号 / 回执号检索，如 A-01、B-02、SHD-A-01" />
+          <button type="button" class="blt-btn primary" id="receipt-query" data-testid="receipt-query" aria-label="按原编号查询审读过程">查询</button>
+          <button type="button" class="blt-btn" id="receipt-show-all" data-testid="receipt-show-all">显示全部回执</button>
+          <label class="blt-field" style="margin:0;min-width:150px;">
+            <span>审查员</span>
+            <input type="text" id="reviewer" data-testid="reviewer" value="沈审查" />
+          </label>
+        </div>
+
+        <div id="trace-panel" data-testid="trace-panel"></div>
+        <div id="review-list" data-testid="review-list"></div>
+      </section>
+
+      <!-- ⑤ 流程日志 -->
+      <section class="blt-card" id="events-section" data-testid="events-section" aria-labelledby="events-title">
+        <h2 id="events-title"><span class="blt-section-no">5</span>流程留痕</h2>
+        <p class="blt-card-desc">保存、送审、申请、受理、签发、撤回、审查办结与旧申请重开均记录在此，可按编号追溯。</p>
+        <div class="blt-event-log" id="event-log" data-testid="event-log"></div>
+      </section>
+
+      <p class="blt-footer-note">档案编目台 · 档案简报公开展示边界修复 · 数据保存在浏览器 localStorage（archive-bulletin:state:v1）</p>
+    </main>
+
+    <script type="module" src="./desk.js"></script>
+  </body>
+</html>

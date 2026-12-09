@@ -7,6 +7,10 @@
           {{ item.label }}
         </RouterLink>
       </nav>
+      <nav class="nav-list bulletin-portal" aria-label="档案简报入口">
+        <a class="nav-item" href="/desk.html" data-testid="sidebar-desk-link">档案简报编辑台</a>
+        <a class="nav-item" href="/bulletin.html" data-testid="sidebar-bulletin-link">公开简报</a>
+      </nav>
     </aside>
     <main class="app-main">
       <header class="app-head">

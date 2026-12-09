@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>档案简报 · 公开版</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23175849'/%3E%3Cpath d='M6 9h20v4H6z' fill='%23dce9cc'/%3E%3Cpath d='M8 15h16v11H8z' fill='%23ffffff'/%3E%3Cpath d='M13 18h6v2h-6z' fill='%23175849'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./bulletin.css" />
+  </head>
+  <body class="pub-body">
+    <header class="pub-masthead">
+      <p class="pub-kicker">档 案 简 报 · 公 开 版</p>
+      <h1 id="pub-title" data-testid="public-title">档案简报</h1>
+      <div class="pub-meta" id="pub-meta" data-testid="public-meta"></div>
+    </header>
+
+    <main class="pub-sheet" id="public-root" data-testid="public-root" aria-live="polite">
+      <div class="pub-hold"><p>正在读取公开简报…</p></div>
+    </main>
+
+    <footer class="pub-foot">
+      <p>档案部门编目发布 · 公开页面仅展示经有效审批放行的简报正文与常规格式</p>
+      <p><a href="/desk.html">档案简报编辑台（内部）</a> · <a href="/">档案编目台</a></p>
+    </footer>
+
+    <script type="module" src="./bulletin-public.js"></script>
+  </body>
+</html>

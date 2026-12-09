@@ -4,8 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>档案编目台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23175849'/%3E%3Cpath d='M6 9h20v4H6z' fill='%23dce9cc'/%3E%3Cpath d='M8 15h16v11H8z' fill='%23ffffff'/%3E%3Cpath d='M13 18h6v2h-6z' fill='%23175849'/%3E%3C/svg%3E" />
+    <style>
+      .portal-topnav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 16px; background: #101828; color: #e5e7eb; font-size: 13px; }
+      .portal-topnav .portal-brand { font-weight: 700; color: #fff; margin-right: 4px; }
+      .portal-topnav a { color: #cbd5e1; text-decoration: none; padding: 4px 10px; border-radius: 6px; }
+      .portal-topnav a:hover { background: #1f6feb; color: #fff; }
+    </style>
   </head>
-  <body><nav><a href="/desk.html">编辑现场简报</a></nav>
+  <body>
+    <nav class="portal-topnav" aria-label="档案简报入口">
+      <span class="portal-brand">档案编目台</span>
+      <a href="/desk.html" data-testid="portal-desk-link">档案简报编辑台</a>
+      <a href="/bulletin.html" data-testid="portal-bulletin-link">公开简报</a>
+    </nav>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

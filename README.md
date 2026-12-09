@@ -61,6 +61,37 @@ npm run build
 | 防灾预案 | `disaster` | 防灾预案 | 预案编号、灾害类型、更新日期 |
 | 年度统计 | `statistics` | 年度统计 | 统计年份、统计项目、统计人员 |
 
+## 档案简报（独立页面）
+
+除共享工作台外，`frontend/desk.html` 是**档案简报编辑台**（同时内嵌解密审查工作台），
+`frontend/bulletin.html` 是面向公众的**公开简报页**；两者都在 Vite 多页构建入口中
+（见 `vite.config.ts` 的 `rollupOptions.input`），dev 与生产构建均可直接访问：
+
+- 编辑台：`http://127.0.0.1:5173/desk.html`
+- 公开页：`http://127.0.0.1:5173/bulletin.html?app=<公开申请编号>`（如 `?app=PUB-A-01`）
+
+核心边界与流程规则（实现位于 `frontend/src/bulletin/`，净化渲染器为 `frontend/bulletin.js`）：
+
+1. **正文与复核备注分离**：每个目录版本（如原版 `A-01`、新版 `B-02`）分别保存
+   `bodyHtml`（公开正文，仅允许 `p/strong/b/em/br/ul/ol/li/blockquote/h3/h4` 等常规格式）
+   与 `notes`（编目复核备注，内审字段）。`renderBulletin` 还会整段剔除脚本、表单等危险子树
+   及带 `data-internal` / `data-role="review-notes"` / 备注语义 class 的内部节点。
+2. **公开出口唯一**：公开页只调用 `bulletinStore.resolvePublicView()`；`released` 结果是
+   不含任何备注字段的白名单 DTO。审批未签发、决定改到再次审读、申请已撤回或编号不存在时，
+   公开页只显示边界提示，不渲染正文。
+3. **版本与审批边界**：公开申请绑定具体版本；`approved` 审批会锁定该版正文快照，
+   旧申请重开公开页只凭这份有效原审批展示对应版本（A-01 审批生效后不会被 B-02 覆盖）；
+   `rereview` 时申请仍可查询但暂不释放；撤回申请后即使曾批准，公开区也立即停止展示。
+   受理与签发均幂等，从旧申请重开不会新建申请或重复受理。
+4. **解密审查回执**：版本送审生成按版本快照目录与实际备注的档案审读回执（`SHD-<版本号>`），
+   审查台可分别核对两版并执行审查办结；按原编号（版本号 / 回执号 / 申请号）可检索到
+   含完整时间线的已办结过程。回执同时镜像为共享工作台 `declassify` 模块记录
+   （`src/bulletin/declassify-bridge.ts`，写入 `archive-catalog:entries`，仅内部可见）。
+5. **持久化与场景**：简报数据键为 `archive-bulletin:state:v1`，首次打开播种标准
+   A-01/B-02 场景（`src/bulletin/seed.ts`）；编辑台提供「重置 A-01/B-02 场景」。
+   浏览器控制台可用 `window.ArchiveBulletin` 调用同一套动作与 `resolvePublicView`。
+   领域规则单测见 `frontend/tests/bulletin.test.ts`（`npm test`）。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走
